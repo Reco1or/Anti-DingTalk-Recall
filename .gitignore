@@ -1,0 +1,17 @@
+local.properties
+.gradle/
+.idea/
+
+# 签名与密钥
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# 打包产物
+build/
+*.apk
+*.aab
+*.hprof
+/app/release/
+/app/debug/
