@@ -1,6 +1,7 @@
 local.properties
 .gradle/
 .idea/
+doc/
 
 # 签名与密钥
 *.jks
@@ -13,5 +14,8 @@ build/
 *.apk
 *.aab
 *.hprof
-/app/release/
-/app/debug/
+
+# 逆向
+reverse/
+Probes.java
+AGENTS.md

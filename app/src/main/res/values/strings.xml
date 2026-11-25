@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">钉钉反撤回神器</string>
+    <string name="app_name">钅丁钅丁</string>
+    <string name="app_description">拦截钉钉消息撤回：原消息内容保留，同时仍显示撤回提示</string>
 </resources>
