@@ -1,4 +1,4 @@
-# 钉钉反撤回（保留「已撤回」提示）
+# 钉钉反撤回
 
 二改 [钉钉反撤回神器](https://github.com/kazutoiris/anti-dingtalk-recall) ：
 
