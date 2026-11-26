@@ -19,12 +19,24 @@ android {
         versionName "2.0"
     }
 
+    signingConfigs {
+        release {
+            def keyDir = file('D:/Android/keystore') // key.properties 和 jks 同在这
+            def keyProps = new Properties()
+            new File(keyDir, 'key.properties').withInputStream { keyProps.load(it) }
+            storeFile new File(keyDir, keyProps['storeFile'])
+            storePassword keyProps['storePassword']
+            keyAlias keyProps['keyAlias']
+            keyPassword keyProps['keyPassword']
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
         }
     }
 }

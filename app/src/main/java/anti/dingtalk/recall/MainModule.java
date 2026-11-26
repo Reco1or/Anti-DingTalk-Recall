@@ -1,5 +1,6 @@
 package anti.dingtalk.recall;
 
+import android.app.Application;
 import android.graphics.Color;
 import android.util.Log;
 import android.util.TypedValue;
@@ -33,19 +34,19 @@ public class MainModule extends XposedModule {
     private volatile Metadata metadata;
 
     /**
-     * 每个进程都会被回调一次。钉钉是多进程应用，所以这里会被调用多次，但只有包名匹配的进程需要装 hook。
      * <p>选 {@code onPackageReady} 而不是更早的 {@code onPackageLoaded}，是因为此时
      * {@code getClassLoader()} 已经能加载到钉钉自己的类。</p>
      */
     @Override
     public void onPackageReady(PackageReadyParam param) {
-        if (!Constants.DINGTALK_PACKAGE.equals(param.getPackageName())) {
+        // 钉钉是多进程应用；只有主进程需要装 hook。
+        if (!Constants.DINGTALK_PACKAGE.equals(Application.getProcessName())) {
             return;
         }
 
         try {
             metadata = new Metadata(param.getClassLoader());
-            doubleLog(Log.INFO, "reflect succeeded");
+            doubleLog(Log.INFO, "reflect succeeded", null);
         } catch (Throwable tr) {
             doubleLog(Log.ERROR, "reflect failed:", tr);
             return;
@@ -132,7 +133,8 @@ public class MainModule extends XposedModule {
         } else if (text != null) {
             ViewGroup.LayoutParams params = createParams(itemView);
             if (params == null) {
-                doubleLog(Log.WARN, "unsupported Layout: " + itemView.getClass().getName());
+                doubleLog(Log.WARN, "unsupported Layout: " +
+                        itemView.getClass().getName(), null);
                 return;
             }
             attachTip(itemView, params, text);
@@ -147,7 +149,7 @@ public class MainModule extends XposedModule {
         int count = itemView.getChildCount();
         // 条目根布局通常只有几个直接子 View；超过 10 个仍继续扫描，但会记日志便于排查。
         if (count > 10) {
-            doubleLog(Log.WARN, "long ViewGroup" + itemView.getClass().getName());
+            doubleLog(Log.WARN, "long ViewGroup" + itemView.getClass().getName(), null);
         }
         for (int i = 0; i < count; i++) {
             View child = itemView.getChildAt(i);
@@ -174,6 +176,7 @@ public class MainModule extends XposedModule {
         int width = ViewGroup.LayoutParams.MATCH_PARENT;
         int height = ViewGroup.LayoutParams.WRAP_CONTENT;
 
+        // 仅LinearLayout分支是有效的，另外两种Layout真出现时可能会有显示bug
         if (itemView instanceof LinearLayout) {
             return new LinearLayout.LayoutParams(width, height);
         } else if (itemView instanceof RelativeLayout) {
@@ -205,13 +208,6 @@ public class MainModule extends XposedModule {
         itemView.addView(tip, params);
     }
 
-
-    /**
-     * 不带异常对象的双写日志。
-     */
-    private void doubleLog(int priority, String message) {
-        doubleLog(priority, message, null);
-    }
 
     /**
      * 双写日志：
